@@ -23,6 +23,7 @@ import myFooter from './components/HeaderAndFooter/Footer.vue'
 import MusicAffix from './components/Music/MusicAffix.vue'
 import { refreshToken } from '@/services/login'
 import pc2mob from '@/router/pc2mob'
+import { IS_TEST_SITE } from '@/consts/urls'
 
 export default {
   components: {
@@ -63,6 +64,8 @@ export default {
       return this.viewportWidth <= 768
     },
     shouldRedirectToMobile () {
+      if (IS_TEST_SITE) return false
+
       // Check if user has explicitly opted out of redirects
       try {
         if (localStorage.getItem('preferDesktopSite') === 'true') {

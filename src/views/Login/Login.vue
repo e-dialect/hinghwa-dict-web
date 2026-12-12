@@ -50,6 +50,7 @@
 
 <script>
 import axios from 'axios'
+import { CITY_LISTENING_ENABLED } from '@/consts/urls'
 
 export default {
   name: 'Login',
@@ -72,7 +73,8 @@ export default {
         if (!this.$store.getters.user.county) {
           this.$message.warning('为了便于后续使用，请设置自己的所在乡镇~')
         }
-        this.$router.push({ name: 'Home' })
+        const returnToListening = CITY_LISTENING_ENABLED && this.$route.query.returnTo === 'city-listening'
+        this.$router.push({ name: returnToListening ? 'CityListening' : 'Home' })
       }).catch(err => {
         if (err.response.status === 401) {
           this.$message.destroy()
