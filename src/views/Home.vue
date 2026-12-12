@@ -1,5 +1,12 @@
 <template>
   <div class="body">
+    <router-link v-if="cityListeningEnabled" class="city-listening-link" :to="{ name: 'CityListening' }">
+      <span>
+        <strong>莆田城里话听评</strong>
+        <span>听预设音节，比较逐字和连读，标记听到的问题。</span>
+      </span>
+      <span class="city-listening-action">开始听评 →</span>
+    </router-link>
     <a-alert type="info" style="margin-top: 10px" show-icon>
       <template #message>
         网站移动版
@@ -74,11 +81,14 @@
 </template>
 
 <script>
+import { CITY_LISTENING_ENABLED } from '@/consts/urls'
+
 const cdn = 'https://cos.edialect.top/website/'
 export default {
   name: 'Home',
   data () {
     return {
+      cityListeningEnabled: CITY_LISTENING_ENABLED,
       searchContent: '',
       toolList: [
         {
@@ -153,4 +163,22 @@ li:hover {
   font-weight: bold;
   margin-right: 10px;
 }
+</style>
+<style scoped>
+.city-listening-link {
+  align-items: center;
+  background: #eaf6f4;
+  border: 1px solid #acd9cf;
+  border-radius: 10px;
+  color: #123f3a;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  justify-content: space-between;
+  padding: 15px 20px;
+}
+.city-listening-link strong,
+.city-listening-link strong + span { display: block; }
+.city-listening-link strong { font-size: 1.15rem; }
+.city-listening-action { color: #075b52; font-weight: 700; }
 </style>

@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
 import store from '../store'
+import { CITY_LISTENING_ENABLED } from '../consts/urls'
 
 Vue.use(VueRouter)
 
@@ -147,6 +148,11 @@ const routes = [
     name: 'Tools',
     component: () => import('../views/Tools/Tools.vue')
   },
+  ...(CITY_LISTENING_ENABLED ? [{
+    path: '/tools/city-listening',
+    name: 'CityListening',
+    component: () => import('../views/Tools/CityListening.vue')
+  }] : []),
   {
     path: '/tools/conditions',
     name: 'Conditions',

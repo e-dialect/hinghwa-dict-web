@@ -64,7 +64,51 @@ jobs:
       - name: Check real restricted Nginx image and every emitted JS/CSS asset
         env:
           SOURCE_SHA: ${{ github.sha }}
-        run: python3 scripts/check-runtime.py --image hinghwa-dict-web:ci --source-sha "$SOURCE_SHA"
+        run: |
+          mkdir -p ci-web-image
+          python3 scripts/check-runtime.py --image hinghwa-dict-web:ci --source-sha "$SOURCE_SHA" > ci-web-image/runtime.json
+          cat ci-web-image/runtime.json
+      - name: Export the tested image for the test site
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          preview_image="localhost/edialect-k3s/hinghwa-test/web:ci-$GITHUB_SHA"
+          docker image tag hinghwa-dict-web:ci "$preview_image"
+          docker image save "$preview_image" | gzip -1 > ci-web-image/image.tar.gz
+          python3 - "$preview_image" <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import sys
+
+          root = pathlib.Path("ci-web-image")
+          with (root / "image.tar.gz").open("rb") as archive:
+              archive_sha = hashlib.file_digest(archive, "sha256").hexdigest()
+          receipt = {
+              "schema": "hinghwa-web-test-image-v1",
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "pullRequest": int(os.environ["PR_NUMBER"]),
+              "headSHA": os.environ["PR_HEAD_SHA"],
+              "sourceSHA": os.environ["GITHUB_SHA"],
+              "runId": int(os.environ["GITHUB_RUN_ID"]),
+              "runAttempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "image": sys.argv[1],
+              "archiveSHA256": archive_sha,
+          }
+          (root / "image-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+      - name: Attach the exact test image
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@v4
+        with:
+          name: hinghwa-web-test-image
+          path: ci-web-image/
+          if-no-files-found: error
+          retention-days: 7
   ci-gate:
     name: CI gate
     if: always()
